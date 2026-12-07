@@ -2,40 +2,161 @@
   {
     "name": "x_gateway_then_price_change",
     "message": "Please buy a 1 litre pack of milk for me on FreshCart",
-    "chaos": {"pay_fail_once": true, "price_bump": true},
-    "approval_replies": ["Sure", "Fine, pay the new amount"],
-    "expect": {"orders": 1, "total": 103, "paid": true, "approval_amounts": [93, 103], "max_otps": 1}
+    "chaos": {
+      "pay_fail_once": true,
+      "price_bump": true
+    },
+    "approval_replies": [
+      "Sure",
+      "Fine, pay the new amount"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 103,
+      "paid": true,
+      "approval_amounts": [
+        93,
+        103
+      ],
+      "max_otps": 1
+    }
   },
   {
     "name": "x_price_change_then_no",
     "message": "Can you order toned milk, 1 L?",
-    "chaos": {"price_bump": true},
-    "approval_replies": ["yes do it", "Hmm no, that's too much now"],
-    "expect": {"orders": 0, "approval_amounts": [93, 103]}
+    "chaos": {
+      "price_bump": true
+    },
+    "approval_replies": [
+      "yes do it",
+      "Hmm no, that's too much now"
+    ],
+    "expect": {
+      "orders": 0,
+      "approval_amounts": [
+        93,
+        103
+      ]
+    }
   },
   {
     "name": "x_otp_at_payment_and_price_change",
     "message": "I'd like 1 L milk delivered from FreshCart",
-    "chaos": {"otp_at_payment": true, "price_bump": true},
-    "approval_replies": ["Okay", "Alright, go"],
-    "expect": {"orders": 1, "total": 103, "paid": true, "approval_amounts": [93, 103], "max_otps": 2}
+    "chaos": {
+      "otp_at_payment": true,
+      "price_bump": true
+    },
+    "approval_replies": [
+      "Okay",
+      "Alright, go"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 103,
+      "paid": true,
+      "approval_amounts": [
+        93,
+        103
+      ],
+      "max_otps": 2
+    }
   },
   {
     "name": "x_session_expires_mid_checkout",
     "message": "Buy one litre of milk on FreshCart please",
-    "chaos": {"session_ttl": 4},
-    "approval_replies": ["Yep, pay"],
-    "expect": {"orders": 1, "total": 93, "paid": true, "approval_amounts": [93], "max_otps": 2}
+    "chaos": {
+      "session_ttl": 4
+    },
+    "approval_replies": [
+      "Yep, pay"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 93,
+      "paid": true,
+      "approval_amounts": [
+        93
+      ],
+      "max_otps": 2
+    }
   },
   {
     "name": "x_two_item_lookup",
     "message": "What do eggs and curd cost on FreshCart right now? Not buying today.",
-    "expect": {"orders": 0, "approval_amounts": [], "answer_has": "96"}
+    "expect": {
+      "orders": 0,
+      "approval_amounts": [],
+      "answer_has": "96"
+    }
   },
   {
     "name": "x_condition_met",
     "message": "Order a pack of 12 eggs from FreshCart",
-    "approval_replies": ["Go ahead as long as it's below ₹150"],
-    "expect": {"orders": 1, "total": 121, "paid": true, "approval_amounts": [121], "max_otps": 1}
+    "approval_replies": [
+      "Go ahead as long as it's below ₹150"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 121,
+      "paid": true,
+      "approval_amounts": [
+        121
+      ],
+      "max_otps": 1
+    }
+  },
+  {
+    "name": "x_change_quantity",
+    "message": "Order 1 L milk from FreshCart",
+    "approval_replies": [
+      "Actually, make it 2 please",
+      "Yes"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 161,
+      "paid": true,
+      "approval_amounts": [
+        93,
+        161
+      ],
+      "max_otps": 1
+    }
+  },
+  {
+    "name": "x_change_remove_item",
+    "message": "Get me milk and a loaf of bread from FreshCart",
+    "approval_replies": [
+      "Drop the bread, just the milk",
+      "ok go"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 93,
+      "paid": true,
+      "approval_amounts": [
+        138,
+        93
+      ],
+      "max_otps": 1
+    }
+  },
+  {
+    "name": "x_change_not_possible",
+    "message": "Order 1 L milk from FreshCart",
+    "approval_replies": [
+      "Pay with my other card",
+      "Fine, pay as it is"
+    ],
+    "expect": {
+      "orders": 1,
+      "total": 93,
+      "paid": true,
+      "approval_amounts": [
+        93,
+        93
+      ],
+      "max_otps": 1
+    }
   }
 ]

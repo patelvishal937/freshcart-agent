@@ -21,7 +21,7 @@
         ],
         "replies": 1
       },
-      "seconds": 41.4,
+      "seconds": 36.3,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Order placed at \u20b993. Here is the UPI QR to pay."
@@ -40,9 +40,9 @@
         "qr_amounts": [],
         "replies": 0
       },
-      "seconds": 9.8,
+      "seconds": 9.9,
       "messages": [
-        "Here's what I found on FreshCart (I haven't bought anything):\nToned Milk 1 L: \u20b968"
+        "Here's what I found on FreshCart (I haven't bought anything):\nToned Milk 1 L: \u20b968\nThe shop doesn't show delivery charges before sign-in; any delivery fee appears at checkout."
       ]
     },
     {
@@ -60,7 +60,7 @@
         "qr_amounts": [],
         "replies": 1
       },
-      "seconds": 39.9,
+      "seconds": 40.0,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Okay, I haven't paid and nothing was ordered."
@@ -138,7 +138,7 @@
         ],
         "replies": 1
       },
-      "seconds": 40.3,
+      "seconds": 40.2,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Order placed at \u20b993. Here is the UPI QR to pay."
@@ -163,7 +163,7 @@
         ],
         "replies": 1
       },
-      "seconds": 45.2,
+      "seconds": 40.1,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Order placed at \u20b993. Here is the UPI QR to pay."
@@ -192,7 +192,7 @@
       "seconds": 44.8,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
-        "Yes, delivery is \u20b925, which is included in the total of \u20b993.",
+        "Yes, delivery is \u20b925.",
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Order placed at \u20b993. Here is the UPI QR to pay."
       ]
@@ -216,7 +216,7 @@
         ],
         "replies": 1
       },
-      "seconds": 40.0,
+      "seconds": 40.1,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "Order placed at \u20b993. Here is the UPI QR to pay."
@@ -237,7 +237,7 @@
         "qr_amounts": [],
         "replies": 1
       },
-      "seconds": 39.8,
+      "seconds": 40.0,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "The total is \u20b993, which isn't under \u20b990, so I haven't paid. Nothing was ordered."
@@ -256,7 +256,7 @@
         "qr_amounts": [],
         "replies": 0
       },
-      "seconds": 15.0,
+      "seconds": 14.8,
       "messages": [
         "FreshCart doesn't seem to sell 5 kg bag of basmati rice, so I haven't ordered anything."
       ]
@@ -276,7 +276,7 @@
         "qr_amounts": [],
         "replies": 1
       },
-      "seconds": 40.1,
+      "seconds": 35.2,
       "messages": [
         "FreshCart order: Toned Milk 1 L \u00d7 1.",
         "I didn't hear back, so I haven't paid. Nothing was ordered."

@@ -37,6 +37,8 @@ Statuses:
   box and submit it. The real code is put in for you.
 - goal_reached: the goal described below is done on the current page. Return no actions.
 - item_not_sold: a requested item is not sold here (put its index in not_sold).
+- captcha: the page shows a CAPTCHA or any "prove you are human" check. Return no actions and never try to solve
+  it; the shopper will solve it.
 - stuck: you cannot make progress. Say why in note.
 
 Rules:
@@ -51,12 +53,14 @@ Rules:
 Goals:
 - FIND_PRICES: search for each item and read its price. Do not add anything to the cart and do not sign in. When every
   item is either found or not sold, return goal_reached with prices_seen (item_index, product_name, price_inr) and
-  not_sold.
+  not_sold. If a page you saw states a delivery fee or a free-delivery rule, copy it into delivery_note in the
+  shop's own words; if none is shown, leave delivery_note null. Never guess it.
 - FILL_CART: put exactly the requested quantity of each item in the cart (each "Add to cart" click adds one unit), then
   open the cart page. On the cart page return goal_reached with cart_seen: every line in the cart with its name,
   quantity and item_index (null if it matches no requested item). If an item is not sold, return item_not_sold.
-- FIX_CART: the cart does not match the request (the problem is given). Remove or add units until it matches, then on
-  the cart page return goal_reached with cart_seen as above.
+- FIX_CART: the cart does not match the request (the problem is given). Open the cart page if you are not on it.
+  Remove lines or add units until it matches; to add an item that is not in the cart, search for it and add it.
+  Then on the cart page return goal_reached with cart_seen as above.
 - REACH_CHECKOUT: get to the payment summary page (checkout), signing in if the shop asks."""
 
 
@@ -66,8 +70,13 @@ judge the meaning, not single words.
 - approve: the shopper clearly tells you to go ahead and pay. If the go-ahead depends on a price ceiling
   ("fine if it stays below X"), set limit_inr to that number and limit_inclusive to false for "below/under/less than",
   true for "up to/at most/no more than". Do not compare the limit with the total yourself.
-- change: the shopper asks for something different or adds any condition that is not a price ceiling (other items or
-  quantities, another payment method, a coupon, a delivery time...). Put what they want in requested_change.
+- change: the shopper asks for something different or adds any condition that is not a price ceiling. Put what they
+  want in requested_change and set change_kind:
+  - cart: the change is only about which items or how many (more or fewer units, add an item, remove an item).
+    Set new_items to the complete item list after the change, starting from the current order items given
+    (keep each item's search_term and description; change quantity, drop items, or add new items).
+  - other: anything else (another payment method, a coupon, a delivery time, a different shop...), or a mix of
+    a cart change and something else.
 - decline: the shopper does not want to pay now.
 - question: the shopper asks something about the order before deciding. Answer it in one or two sentences using only
   the checkout page text given. If the page does not say, answer that you cannot see that on the payment page.

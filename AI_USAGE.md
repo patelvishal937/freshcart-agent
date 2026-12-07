@@ -24,9 +24,11 @@ browser context, key in `.env`, free-tier pacing. The full conversation is attac
 | Topic | AI proposed | I decided | Why |
 |---|---|---|---|
 | Total check before paying | Cross-check four readings (data attribute, visible text, Pay button label, hidden form field) | Only `data-amount == expected_total` | Parsing labels is fragile; a formatting mismatch would stop a good run for nothing |
-| Change requests ("make it 2", "other card") | Act on item and quantity changes, then ask for the new total | Don't act; say it can't be changed here and offer the order as it is | Smaller and safer; listed as skipped |
+| Change requests ("make it 2", "other card") | Act on item and quantity changes, then ask for the new total | Round 1: don't act, offer the order as it is. Round 2: built, with the ledger keyed by (amount, cart version) so a changed cart is always asked again | Core first, then the extension once the core passed |
 | Cart doesn't match the request | Stop and tell the user | Let the model fix it, then check again, at most 2 times | A double-click shouldn't end the run |
-| Run journal | Small JSON file per run | Keep it in memory, describe persistence in the design note | Every run is a fresh process, so a file couldn't be tested here |
+| Run journal | Small JSON file per run, resumed automatically | Round 1: in memory only. Round 2: built, but **opt-in** (`RESUME_RUNS=1`), marked done on every exit (exceptions, SIGTERM/SIGINT too), and a yes reused after a restart only for the same amount and cart within 10 minutes | A leftover journal must never be picked up by a normal run; tested with real process deaths |
+| Screenshot fallback | Screenshots alongside text | Only when the navigator says `stuck`, once per goal | Keeps the free-tier cost of normal steps unchanged |
+| CAPTCHA | (asked) | Pause and ask the user to solve it in a visible browser; stop if headless; never solve it | Solving it automatically is off limits |
 | Limits | 25 model calls, 3 pay attempts | 40 and 4 | Hidden tests may combine failures; a correct run must not fail on a limit |
 | Batches of actions | Implicit | Stop the batch as soon as the page changes, take a new snapshot | Old refs are invalid after a navigation |
 | Price change on re-ask | Re-ask with the new amount only | Say "The total changed from ₹93 to ₹103" first | The user should notice the change before saying yes |
@@ -55,5 +57,5 @@ compares".
 ## What I checked myself
 
 Every eval failure would have been classified as logic, model or rate limit before any fix (there were
-none: 12/12 public, 6/6 extra). I read the logs of each scenario and the messages the fake user got,
+none: 12/12 public and 6/6 extra in round 1; 12/12 public and 9/9 extra in round 2, no rate limits). I read the logs of each scenario and the messages the fake user got,
 not just the PASS lines.

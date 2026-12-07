@@ -134,7 +134,7 @@ class Clock:
 
 def run(shop, replies, clock=None, limits=None):
     chat = FakeChat(replies, shop)
-    flow = PaymentFlow(purchase_request(), shop, chat, read_reply=lambda reply, amount, text: READINGS[reply],
+    flow = PaymentFlow(purchase_request(), shop, chat, read_reply=lambda reply, amount, text, items: READINGS[reply],
                        reach_checkout=shop.sign_in, summary="Toned Milk 1 L × 1", checkout_path="/checkout",
                        limits=limits or Limits(), clock=clock or Clock())
     return flow.run(), chat, flow
@@ -191,7 +191,7 @@ def test_change_is_not_acted_on_and_asks_to_pay_as_is():
     shop = FakeCheckout()
     result, chat, _ = run(shop, ["change", "yes"])
     assert result.outcome == "paid" and shop.orders == [93] and chat.approvals == [93, 93]
-    assert "can't change" in chat.said[0]
+    assert "can't do that here" in chat.said[0]
 
 
 def test_two_unclear_replies_stop_without_paying():
@@ -339,7 +339,7 @@ def test_failure_B_no_model_call_between_approval_and_pay():
     shop = FakeCheckout()
     reads = []
 
-    def reader(reply, amount, text):
+    def reader(reply, amount, text, items):
         reads.append(len(shop.pay_calls))
         return READINGS[reply]
 

@@ -40,7 +40,8 @@ class BadOutput(LLMError):
 class Model(Protocol):
     calls: int
 
-    def ask(self, purpose: str, system: str, prompt: str, schema: type[T]) -> T: ...
+    def ask(self, purpose: str, system: str, prompt: str, schema: type[T],
+            images: list[tuple[str, bytes]] | None = None) -> T: ...
 
 
 class Pacer:
@@ -95,19 +96,21 @@ class GeminiModel:
         self.sleep = sleep
         self.pacer = Pacer(settings.rpm, settings.rate_file, sleep=sleep)
 
-    def ask(self, purpose: str, system: str, prompt: str, schema: type[T]) -> T:
-        text = self._generate(purpose, system, prompt, schema)
+    def ask(self, purpose: str, system: str, prompt: str, schema: type[T],
+            images: list[tuple[str, bytes]] | None = None) -> T:
+        """images: optional (mime_type, bytes) pairs sent before the prompt (the screenshot fallback)."""
+        text = self._generate(purpose, system, prompt, schema, images)
         try:
             return schema.model_validate_json(text)
         except ValidationError as error:
             log.step("LLM", f"{purpose}: output did not fit {schema.__name__}, asking once more")
             fix = f"{prompt}\n\nYour previous answer was invalid ({str(error)[:300]}). Reply with JSON that fits the schema."
             try:
-                return schema.model_validate_json(self._generate(purpose, system, fix, schema))
+                return schema.model_validate_json(self._generate(purpose, system, fix, schema, images))
             except ValidationError as again:
                 raise BadOutput(f"{purpose}: {str(again)[:200]}") from again
 
-    def _generate(self, purpose, system, prompt, schema) -> str:
+    def _generate(self, purpose, system, prompt, schema, images=None) -> str:
         from google.genai import errors
 
         if self.calls >= self.budget:
@@ -117,11 +120,14 @@ class GeminiModel:
             system_instruction=system, temperature=0, response_mime_type="application/json",
             response_json_schema=schema.model_json_schema(),
         )
+        contents = prompt
+        if images:
+            contents = [self._types.Part.from_bytes(data=data, mime_type=mime) for mime, data in images] + [prompt]
         for attempt in range(1, self.MAX_TRIES + 1):
             self.pacer.wait_turn()
             started = time.time()
             try:
-                response = self._client.models.generate_content(model=self.model, contents=prompt, config=config)
+                response = self._client.models.generate_content(model=self.model, contents=contents, config=config)
                 log.step("LLM", f"#{self.calls}/{self.budget} {purpose} ok {time.time() - started:.1f}s")
                 return response.text or ""
             except errors.APIError as error:
@@ -149,10 +155,13 @@ class FakeModel:
         self.answers = {k: (list(v) if isinstance(v, list) else v) for k, v in answers.items()}
         self.calls = 0
         self.prompts: list[tuple[str, str]] = []
+        self.images: list[tuple[str, int]] = []  # (purpose, number of images) for calls that sent images
 
-    def ask(self, purpose, system, prompt, schema):
+    def ask(self, purpose, system, prompt, schema, images=None):
         self.calls += 1
         self.prompts.append((purpose, prompt))
+        if images:
+            self.images.append((purpose, len(images)))
         source = self.answers[purpose]
         answer = source.pop(0) if isinstance(source, list) else source(prompt)
         if isinstance(answer, Exception):

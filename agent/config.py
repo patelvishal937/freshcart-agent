@@ -25,6 +25,8 @@ class Settings:
     slow_mo_ms: int
     log_dir: Path
     rate_file: Path
+    resume_runs: bool  # crash recovery is opt-in: RESUME_RUNS=1
+    journal_dir: Path
 
 
 def _int(name, default):
@@ -49,4 +51,6 @@ def load_settings() -> Settings:
         slow_mo_ms=_int("SLOW_MO_MS", 300) if headed else 0,
         log_dir=ROOT / "logs",
         rate_file=ROOT / ".cache" / "llm_calls.json",
+        resume_runs=os.environ.get("RESUME_RUNS", "0").strip().lower() in {"1", "true", "yes"},
+        journal_dir=ROOT / ".cache" / "runs",
     )

@@ -46,19 +46,21 @@ class RunRequest(BaseModel):
 # ── Contract: what comes back ──
 
 
-ApprovalStatus = Literal["approved", "declined", "no_answer", "condition_failed", "unclear"]
+ApprovalStatus = Literal["approved", "declined", "no_answer", "condition_failed", "unclear", "changed"]
 
 
 class ApprovalRecord(BaseModel):
     amount_inr: int
+    cart_version: int = 0  # goes up by one with every applied change request: approval is per amount AND cart
     status: ApprovalStatus
     asks: int = 0
     limit_inr: int | None = None
+    approved_at: float | None = None  # wall-clock time of the yes (a resumed run reuses it for 10 minutes)
 
 
 class RunResult(BaseModel):
     outcome: Literal["paid", "declined", "no_answer", "condition_failed", "unclear_answer", "price_reported",
-                     "item_not_found", "not_a_task", "failed"]
+                     "item_not_found", "not_a_task", "cancelled", "captcha", "payment_unknown", "failed"]
     order_url: str | None = None
     paid_total_inr: int | None = None
     approvals: list[ApprovalRecord] = Field(default_factory=list)
@@ -112,11 +114,13 @@ class PriceSeen(BaseModel):
 
 
 class NavDecision(BaseModel):
-    status: Literal["continue", "need_otp", "goal_reached", "item_not_sold", "stuck"]
+    status: Literal["continue", "need_otp", "goal_reached", "item_not_sold", "captcha", "stuck"]
     actions: list[NavAction] = Field(default_factory=list, max_length=4)
     cart_seen: list[CartLineSeen] | None = None
     prices_seen: list[PriceSeen] | None = None
     not_sold: list[int] = Field(default_factory=list)
+    delivery_note: str | None = Field(None, description="FIND_PRICES only: a delivery fee or free-delivery rule "
+                                                       "copied from a page you saw, else null")
     note: str = ""
 
 
@@ -129,6 +133,10 @@ class ReplyReading(BaseModel):
     limit_inclusive: bool = Field(True, description="True for 'up to / at most', false for 'under / less than'")
     answer: str | None = Field(None, description="Only with question: the answer, using only the checkout page text")
     requested_change: str | None = Field(None, description="Only with change: what the user wants changed")
+    change_kind: Literal["cart", "other"] | None = Field(
+        None, description="Only with change: cart = only items or quantities change; other = anything else")
+    new_items: list[ItemRequest] | None = Field(
+        None, max_length=10, description="Only with change_kind cart: the full item list after the change")
 
 
 UNCLEAR_READING = ReplyReading(decision="unclear")

@@ -137,6 +137,10 @@ class Browser:
         self._last = snapshot.take(self.page, self.profile.hidden_from_model)
         return self._last
 
+    def screenshot(self) -> bytes:
+        """For the navigator's stuck fallback. JPEG keeps the image small for the free tier."""
+        return self.page.screenshot(type="jpeg", quality=60)
+
     def page_text(self) -> str:
         return self.page.inner_text("body")
 
@@ -237,6 +241,16 @@ class Browser:
         if kind == "order_created":
             self.guard.order_created()
         return PayResult(kind, status, self.page.url)
+
+    def open_url(self, url: str) -> None:
+        """Opens a URL this run saved earlier (the order page after a restart). Same origin only."""
+        if urlparse(url).netloc != urlparse(self.shop_url).netloc:
+            raise ValueError("refusing to open a URL outside the shop")
+        self.page.goto(url)
+        self._settle()
+
+    def qr_visible(self) -> bool:
+        return self.page.locator(self.profile.qr_selector).count() > 0
 
     def qr_png(self) -> bytes:
         return self.page.locator(self.profile.qr_selector).screenshot()
