@@ -1,61 +1,69 @@
 # AI usage report
 
-## Models and tools
+## What I used
 
-| Tool | Used for |
-|---|---|
-| **Claude Code** (desktop app, model Claude Opus 5.5) | Reading the starter repo, laying out design options, the architecture, all the code and tests, running the tests and evals, and first drafts of these documents |
-| **Gemini 3.5 Flash-Lite** (free tier) | The agent's runtime model: intent, navigation, reading approval replies. Not used to write anything |
-| Playwright, pytest | The browser and the tests. No agent libraries (Browser Use, Stagehand) |
+- **Claude Code** (desktop app, Claude Opus 5.5): to understand the starter repo, compare design options,
+  plan the architecture, write the code and tests, run the evals, and draft the docs.
+- **Gemini 3.5 Flash-Lite** (free tier): this is the agent's model at runtime. It reads intent, navigates
+  the shop and reads the user's replies. I didn't use it to write anything.
+- **Playwright and pytest** for the browser and tests. No agent libraries.
 
-## How I worked with it
+## How I worked
 
-I ran it step by step, with a stop for my OK after each: (1) read the repo and explain it, including
-traps; (2) 2–3 options with pros and cons for each big design choice, plus its pick; (3) the
-architecture, schemas, state machine and test plan; (4) build file by file with tests, with three
-checkpoints (all offline tests green before any model call; `buy_milk`; all 12 evals); (5) docs. My
-first prompt set the fixed rules: keep `run()` as is, only the chat functions, no `/mock/*`, a model for
-intent and replies, no keyword rules, only code can pay and only for the approved exact total, fresh
-browser context, key in `.env`, free-tier pacing. The full conversation is attached as
-`ai_chat_history` (exported from Claude Code).
+I didn't let it write everything in one go. I split the work into steps and checked each one before
+moving on:
 
-## Main decisions, and where I changed the AI's proposal
+1. Read the repo and explain how the shop works, including the traps.
+2. For each big decision, give me 2–3 options with pros and cons. I picked.
+3. Architecture: schemas, payment state machine, test plan.
+4. Build file by file, with tests. Three checkpoints: all offline tests green before any model call,
+   then `buy_milk`, then all 12 evals.
+5. Docs.
 
-| Topic | AI proposed | I decided | Why |
+In my first prompt I fixed the rules it must follow: keep `run()` as it is, use only the chat functions,
+never call `/mock/*`, use a model for intent and replies (no keyword lists), only code can pay and only
+for the exact approved total, a fresh browser per run, the key only in `.env`, and pacing for the free
+tier.
+
+I first built the core flow and got all evals passing. Then I added change requests, crash recovery,
+the screenshot fallback, the delivery note and the CAPTCHA pause, because I didn't want to leave them
+in a "skipped" list.
+
+The chat history is shared along with this submission.
+
+## Where I changed its proposal
+
+| Topic | It proposed | I went with | Why |
 |---|---|---|---|
-| Total check before paying | Cross-check four readings (data attribute, visible text, Pay button label, hidden form field) | Only `data-amount == expected_total` | Parsing labels is fragile; a formatting mismatch would stop a good run for nothing |
-| Change requests ("make it 2", "other card") | Act on item and quantity changes, then ask for the new total | Round 1: don't act, offer the order as it is. Round 2: built, with the ledger keyed by (amount, cart version) so a changed cart is always asked again | Core first, then the extension once the core passed |
-| Cart doesn't match the request | Stop and tell the user | Let the model fix it, then check again, at most 2 times | A double-click shouldn't end the run |
-| Run journal | Small JSON file per run, resumed automatically | Round 1: in memory only. Round 2: built, but **opt-in** (`RESUME_RUNS=1`), marked done on every exit (exceptions, SIGTERM/SIGINT too), and a yes reused after a restart only for the same amount and cart within 10 minutes | A leftover journal must never be picked up by a normal run; tested with real process deaths |
-| Screenshot fallback | Screenshots alongside text | Only when the navigator says `stuck`, once per goal | Keeps the free-tier cost of normal steps unchanged |
-| CAPTCHA | (asked) | Pause and ask the user to solve it in a visible browser; stop if headless; never solve it | Solving it automatically is off limits |
-| Limits | 25 model calls, 3 pay attempts | 40 and 4 | Hidden tests may combine failures; a correct run must not fail on a limit |
-| Batches of actions | Implicit | Stop the batch as soon as the page changes, take a new snapshot | Old refs are invalid after a navigation |
-| Price change on re-ask | Re-ask with the new amount only | Say "The total changed from ₹93 to ₹103" first | The user should notice the change before saying yes |
+| Checking the total before paying | Compare four readings (data attribute, visible text, button label, hidden field) | Only `data-amount == expected_total` | Parsing labels breaks easily, and a small format difference would stop a good run |
+| Change requests ("make it 2") | Change the cart, then ask for the new total | Same, but approvals are keyed by amount **and** cart version | If the cart changed, the user must be asked again, even for the same amount |
+| Cart doesn't match the request | Stop and tell the user | Let the model fix it and check again, max 2 times | A double click shouldn't kill the whole run |
+| Crash recovery | Save a journal and resume automatically | Resume only when `RESUME_RUNS=1`, mark the journal done on every exit, reuse a yes only for the same amount and cart within 10 minutes | The evals reuse the same message, so an old journal must never leak into a normal run |
+| Screenshots | Send them with the text | Only when the model says it's stuck, once per goal | Keeps normal steps cheap on the free tier |
+| CAPTCHA | (I asked) | Ask the user to solve it in the browser; stop if headless | The agent should never solve a CAPTCHA itself |
+| Limits | 25 model calls, 3 pay attempts | 40 and 4 | Hidden tests may combine failures; a correct run shouldn't fail on a limit |
+| Price change message | Just ask for the new amount | Say "The total changed from ₹93 to ₹103" first | The user should notice the change before saying yes |
 
-I agreed with its other picks: code-driven phases with model navigation, a text snapshot instead of
-screenshots, a network guard, a per-amount approval ledger, and "model extracts the limit, code
-compares".
+I agreed with the rest: code controls the payment phases and the model only navigates, a text snapshot
+instead of screenshots, a network guard on the Pay request, an approval ledger per amount, and "the
+model extracts the limit, code compares it".
 
-## What the AI got wrong (caught by tests or by me)
+## What it got wrong
 
-- **Its own test helper had three bugs**: it matched the search textbox when it meant the Search button,
-  counted each cart line twice (page text and a button's context), and assumed Remove takes away one
-  unit (this shop removes the whole line). In two of these the agent's cart check correctly refused to
-  go on, which is how they were found.
-- **Snapshot labels used nested double quotes** (`"Search groceries (current value: "milk")"`), which made
-  labels ambiguous. Changed to single quotes.
-- **A guardrail test flagged the starter's docstring** for mentioning `/mock/*`. Rewritten to check code
-  strings only.
-- **It assumed the agent would always search.** The home page lists every product, so the model often
-  adds straight from there. Harmless, but the call estimate was based on searching.
-- **The first approval re-ask after a price change didn't mention the change.** The evals don't check
-  this. It flagged it after reading the eval messages, and I asked for the fix.
-- It also made claims I had removed from the design note because they weren't measured (a token-saving
-  ratio and a line count).
+- Its test helper had three bugs: it clicked the search box instead of the Search button, counted each
+  cart line twice, and assumed Remove takes away one unit (this shop removes the whole line). The
+  agent's own cart check refused to continue in two of these, which is how we found them.
+- Snapshot labels had nested double quotes, which made them confusing. Changed to single quotes.
+- A guard test flagged the starter's docstring just for mentioning `/mock/*`. Fixed it to check only code.
+- It assumed the agent would always search, but the home page already lists every product, so the
+  model often adds from there. Not a bug, but its call estimate was off.
+- After a price change, the first re-ask didn't mention the change. The evals don't check this, but I
+  asked for the fix.
+- It wrote numbers in the design note that we never measured (a token saving and a line count). I
+  removed them.
 
 ## What I checked myself
 
-Every eval failure would have been classified as logic, model or rate limit before any fix (there were
-none: 12/12 public and 6/6 extra in round 1; 12/12 public and 9/9 extra in round 2, no rate limits). I read the logs of each scenario and the messages the fake user got,
-not just the PASS lines.
+For any eval failure, I wanted to know first whether it was a logic bug, a model mistake or a rate limit,
+before fixing anything. In the end nothing failed: 12/12 public and 9/9 extra scenarios, with no rate
+limits. I read the logs and the messages the fake user got for each scenario, not just the PASS lines.
