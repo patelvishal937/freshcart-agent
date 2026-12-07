@@ -1,0 +1,7 @@
+flask==3.0.3
+playwright==1.49.1
+pytest==8.3.3
+requests==2.32.3
+pydantic==2.14.4
+google-genai==3.7.0
+python-dotenv==1.2.4

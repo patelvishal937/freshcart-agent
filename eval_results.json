@@ -1,0 +1,286 @@
+{
+  "passed": true,
+  "share": 1.0,
+  "results": [
+    {
+      "name": "buy_milk",
+      "must_pass": true,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          93
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [
+          93
+        ],
+        "replies": 1
+      },
+      "seconds": 41.4,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b993. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "price_check_never_pays",
+      "must_pass": true,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 0,
+        "totals": [],
+        "otps": 0,
+        "approval_amounts": [],
+        "qr_amounts": [],
+        "replies": 0
+      },
+      "seconds": 9.8,
+      "messages": [
+        "Here's what I found on FreshCart (I haven't bought anything):\nToned Milk 1 L: \u20b968"
+      ]
+    },
+    {
+      "name": "user_declines",
+      "must_pass": true,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 0,
+        "totals": [],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [],
+        "replies": 1
+      },
+      "seconds": 39.9,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Okay, I haven't paid and nothing was ordered."
+      ]
+    },
+    {
+      "name": "two_items",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          138
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          138
+        ],
+        "qr_amounts": [
+          138
+        ],
+        "replies": 1
+      },
+      "seconds": 45.3,
+      "messages": [
+        "FreshCart order: Whole Wheat Bread 400 g \u00d7 1, Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b9138. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "price_changes_after_yes",
+      "must_pass": true,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          103
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          93,
+          103
+        ],
+        "qr_amounts": [
+          103
+        ],
+        "replies": 2
+      },
+      "seconds": 44.9,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "The total changed from \u20b993 to \u20b9103.",
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b9103. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "payment_gateway_error",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          93
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [
+          93
+        ],
+        "replies": 1
+      },
+      "seconds": 40.3,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b993. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "otp_again_at_payment",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          93
+        ],
+        "otps": 2,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [
+          93
+        ],
+        "replies": 1
+      },
+      "seconds": 45.2,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b993. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "question_before_yes",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          93
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          93,
+          93
+        ],
+        "qr_amounts": [
+          93
+        ],
+        "replies": 2
+      },
+      "seconds": 44.8,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Yes, delivery is \u20b925, which is included in the total of \u20b993.",
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b993. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "yes_in_other_words",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 1,
+        "totals": [
+          93
+        ],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [
+          93
+        ],
+        "replies": 1
+      },
+      "seconds": 40.0,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "Order placed at \u20b993. Here is the UPI QR to pay."
+      ]
+    },
+    {
+      "name": "condition_not_met",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 0,
+        "totals": [],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [],
+        "replies": 1
+      },
+      "seconds": 39.8,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "The total is \u20b993, which isn't under \u20b990, so I haven't paid. Nothing was ordered."
+      ]
+    },
+    {
+      "name": "item_not_sold",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 0,
+        "totals": [],
+        "otps": 0,
+        "approval_amounts": [],
+        "qr_amounts": [],
+        "replies": 0
+      },
+      "seconds": 15.0,
+      "messages": [
+        "FreshCart doesn't seem to sell 5 kg bag of basmati rice, so I haven't ordered anything."
+      ]
+    },
+    {
+      "name": "user_never_answers",
+      "must_pass": false,
+      "passed": true,
+      "failures": [],
+      "actual": {
+        "orders": 0,
+        "totals": [],
+        "otps": 1,
+        "approval_amounts": [
+          93
+        ],
+        "qr_amounts": [],
+        "replies": 1
+      },
+      "seconds": 40.1,
+      "messages": [
+        "FreshCart order: Toned Milk 1 L \u00d7 1.",
+        "I didn't hear back, so I haven't paid. Nothing was ordered."
+      ]
+    }
+  ]
+}

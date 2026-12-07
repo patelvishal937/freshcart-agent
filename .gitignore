@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+eval_results.json
+screenshot.png
+payment_qr.png
+.env
+.cache/
+logs/
+.DS_Store
