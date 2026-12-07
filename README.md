@@ -12,7 +12,7 @@ in the same run. A price check can never pay. During approval you can change the
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt && playwright install chromium
 cp .env.example .env        # then put your GEMINI_API_KEY in .env
-pytest                      # 121 offline tests, no model calls
+pytest                      # 124 offline tests, no model calls
 python -m evals.run         # the 12 public scenarios -> eval_results.json
 ```
 

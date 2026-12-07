@@ -186,7 +186,8 @@ def ensure_cart(nav, items, settings, first_goal="FILL_CART", problem=None) -> C
         if outcome.status == "captcha":
             return CartCheck("captcha", detail=outcome.detail)
         if outcome.status == "not_sold":
-            return CartCheck("not_sold", not_sold=list(outcome.decision.not_sold), detail="an item is not sold")
+            return CartCheck("not_sold", not_sold=list(outcome.decision.not_sold),
+                            detail=outcome.decision.note or "an item is not sold")
         if outcome.status != "reached":
             return CartCheck("failed", detail=outcome.detail or outcome.status)
         mismatch = cart_problem(items, outcome.decision.cart_seen)
@@ -223,8 +224,9 @@ def _purchase(request, nav, browser, chat, model, settings, journal, items, ledg
         return _captcha_stop(chat, nav)
     if check.status == "not_sold":
         missing = [items[i].description for i in check.not_sold or [] if 0 <= i < len(items)]
-        chat.say(f"FreshCart doesn't seem to sell {', '.join(missing) or 'one of those items'}, "
-                 "so I haven't ordered anything.")
+        seen = f" ({check.detail.rstrip('.')})" if check.detail and check.detail != "an item is not sold" else ""
+        chat.say(f"FreshCart doesn't seem to sell {', '.join(missing) or 'one of those items'}{seen}, "
+                 "so I haven't ordered anything. Tell me if you'd like something else from the shop instead.")
         return RunResult(outcome="item_not_found", otps_requested=nav.otps_requested)
     if check.status != "ok":
         chat.say(f"I couldn't get the cart to match what you asked for ({check.detail}), so I stopped. "

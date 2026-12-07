@@ -18,7 +18,11 @@ ITEMS = [ItemRequest(search_term="tea", description="tea", quantity=1)]
 
 class FakeBrowser:
     def __init__(self):
-        self.values, self.screenshots, self.actions = {}, 0, []
+        self.values, self.screenshots, self.actions, self.visited = {}, 0, [], []
+        self.profile = type("Profile", (), {"checkout_path": "/checkout"})()
+
+    def goto(self, path):
+        self.visited.append(path)
 
     def at_checkout(self):
         return False
@@ -119,3 +123,21 @@ def test_price_check_keeps_item_price_and_says_where_delivery_shows(fresh_shop, 
     _run("price of milk", chat, fresh_shop, settings, scripted_model("price_check"))
     assert "₹68" in chat.said[-1] and "at checkout" in chat.said[-1]
     assert chat.otps == 0 and orders(fresh_shop) == []
+
+
+NEED_OTP = {"status": "need_otp", "actions": [{"kind": "fill", "ref": 1, "text": "{OTP}"}]}
+
+
+def test_code_with_no_live_otp_reopens_sign_in_instead_of_looping():
+    """A rejected or wiped code: the code page has no resend link, so code reopens checkout (-> sign-in)."""
+    navigator, model, browser, chat = nav([NEED_OTP, DONE])
+    navigator.run("FILL_CART", ITEMS)
+    assert browser.visited == ["/checkout"]
+    assert "reopened sign-in" in model.prompts[1][1]
+
+
+def test_sign_in_that_keeps_failing_stops_early():
+    navigator, model, browser, _ = nav([NEED_OTP] * 6)
+    outcome = navigator.run("FILL_CART", ITEMS)
+    assert outcome.status == "stuck" and "kept failing" in outcome.detail
+    assert len(model.prompts) == 3 and browser.visited == ["/checkout", "/checkout"]

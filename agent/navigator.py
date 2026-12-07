@@ -20,6 +20,7 @@ from agent.schemas import ItemRequest, NavDecision
 Goal = Literal["FIND_PRICES", "FILL_CART", "FIX_CART", "REACH_CHECKOUT"]
 HISTORY_LINES = 8
 MAX_CAPTCHA_ASKS = 2
+MAX_SIGNIN_RESTARTS = 2  # a rejected or vanished code: reopen sign-in at most this often, then stop
 
 
 @dataclass
@@ -36,6 +37,7 @@ class Navigator:
         self.max_steps, self.headed = max_steps, headed
         self.otps_requested = 0
         self.captcha_asks = 0
+        self.signin_restarts = 0
         self.phone_filled = False
         self.phone_submitted = False  # an OTP can only be waiting after the phone number was sent
 
@@ -80,6 +82,8 @@ class Navigator:
             results = self._act(decision)
             for line in results:
                 log.step("ACT", line)
+            if self.signin_restarts > MAX_SIGNIN_RESTARTS:
+                return NavOutcome("stuck", decision, "the sign-in code kept failing", seen)
             history.append(f"step {step}: " + ("; ".join(results) if results else "no actions were given"))
         return NavOutcome("step_limit", None, f"{goal} not done in {self.max_steps} steps", seen)
 
@@ -123,7 +127,14 @@ class Navigator:
             if results and results[-1].startswith("page changed"):
                 return results  # the page moved on before the code box; look again
             if not self.phone_submitted:
-                return results + ["no code has been sent yet: submit the mobile number first"]
+                # No live code: the last one was used up (rejected, expired or wiped). The code page has no
+                # resend link, so code reopens checkout; signed out, the shop shows the phone form again.
+                self.signin_restarts += 1
+                if self.signin_restarts > MAX_SIGNIN_RESTARTS:
+                    return results + ["the sign-in code kept failing; stopping"]
+                self.browser.goto(self.browser.profile.checkout_path)
+                return results + ["the last code was not accepted or has expired, so I reopened sign-in: "
+                                  "fill {PHONE} and send it to get a new code"]
             code = self._get_otp()
             if not code:
                 return results + ["the user did not give an OTP"]

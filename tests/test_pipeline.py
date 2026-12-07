@@ -83,3 +83,20 @@ def test_cart_problem_check():
     assert "remove Bread" in cart_problem(items, [CartLineSeen(name="Milk", quantity=1, item_index=0),
                                                   CartLineSeen(name="Bread", quantity=1, item_index=None)])
     assert cart_problem(items, None)
+
+
+class WrongFirstOtpChat(ShopChat):
+    """The shopper types a wrong code first (a typo, or a code a shop reset wiped)."""
+
+    def request_otp(self, phone):
+        code = super().request_otp(phone)
+        if self.otps == 1:
+            return f"{(int(code) + 1) % 1_000_000:06d}"
+        return code
+
+
+def test_wrong_otp_gets_a_new_code_and_still_pays_once(fresh_shop, settings):
+    chat = WrongFirstOtpChat(fresh_shop, ["yes"])
+    result = _run("buy milk", chat, fresh_shop, settings, model_for("purchase", ["approve"]))
+    assert result.outcome == "paid" and chat.otps == 2 and chat.approvals == [93]
+    assert [o["total"] for o in orders(fresh_shop)] == [93]

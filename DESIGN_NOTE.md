@@ -147,7 +147,7 @@ The structure is the main guard: no prompt says when to stop or pay. These tests
 | A restart pays twice | `test_crash_during_pay_click_never_pays_again`; `test_resume_off_by_default_ignores_a_leftover_journal` |
 | Paying without approval | `test_unarmed_pay_click_is_blocked`; `test_pay_armed_for_wrong_amount_is_blocked` (real Chromium) |
 
-121 offline tests (no model calls, ~40 s) cover every transition, combined failures, change requests,
+124 offline tests (no model calls, ~40 s) cover every transition, combined failures, a rejected OTP, change requests,
 the screenshot and CAPTCHA fallbacks, and crash recovery.
 
 ## 5. Measuring it
@@ -167,6 +167,7 @@ the screenshot and CAPTCHA fallbacks, and crash recovery.
   `stuck`, once per goal.
 - **Network guard** on top of hiding the button: one shot, exact amount, dead after an order.
 - **Model extracts the limit, code compares** over letting the model judge the condition.
+- **Never substitute silently.** "2 L milk" when the shop only sells 1 L stops with no approval and says what the shop has, instead of buying 2 × 1 L. A swap changes what the user asked for, and finding it out at "₹161, shall I pay?" is a surprise. The next step would be to ask first ("Want 2 × 1 L instead?") and continue in the same run on a yes.
 - **Client-side pacing** (12 req/min, backoff on 429) so a quota error is never mistaken for a bug.
 
 Cost: a purchase is 8–10 model calls and 36–52 s; a price check 2 calls and 10 s.
